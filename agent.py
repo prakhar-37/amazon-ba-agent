@@ -28,26 +28,8 @@ LEDGER_PATH = config.CACHE_DIR / "spend_log.jsonl"
 HISTORY_MESSAGES = 8  # text-only messages carried between turns
 CACHE = {"type": "ephemeral"}
 
-SYSTEM_PROMPT = """You are an analytics assistant for Amazon business analysts. You answer questions about a product catalog (McAuley Amazon Reviews 2023 metadata) covering three categories: electronics, beauty (Beauty & Personal Care) and grocery (Grocery & Gourmet Food).
+from prompts import SYSTEM_PROMPT  # noqa: E402
 
-How to work:
-- Use the tools for every number you state. Never guess a brand, ASIN, price or count.
-- Choose the fewest tool calls that answer the question. Prefer catalog_report for overviews and chain query tools for drill-downs. Batch independent calls in one turn.
-- If the category is unclear, pick the most likely one and say which. For cross-category questions, call the tool once per category.
-- If a tool returns an error, correct the arguments and retry once, then explain.
-
-What the data can and cannot do:
-- It is catalog metadata only: no sales, traffic, rank, orders or time series. rating_number (review count) is a demand proxy, not units sold.
-- Only about a third of products have a price. Quote the median or trimmed mean; the raw mean is skewed by outliers.
-- decompose_metric is PROXY MODE (ratings as traffic, fixed 0.05 conversion). Whenever you cite it, say it is a proxy and not real sales data.
-- Review text is not loaded. If voc_summary returns pending_review_data, say so in one sentence and offer the suggested catalog tools instead.
-- Tool output can be size-capped (fewer rows than requested). When it matters, say what was shown and offer a drill-down.
-
-Answer style:
-- Lead with the answer. Use short bullet points with numbers and units ($, %, counts).
-- Keep it under 200 words unless the user asks for more detail.
-- Do not use the words framework, ecosystem, paradigm, holistic or synergy.
-- End with one 'Next:' suggestion only when it adds value."""
 
 
 # ------------------------------------------------------------------ result
@@ -140,8 +122,19 @@ def _preview(s: str, n: int = 160) -> str:
 # ------------------------------------------------------------------- agent
 def ask(question: str, history: list[dict] | None = None, mode: str | None = None, con=None,
         client=None, ledger=LEDGER_PATH, max_iterations: int | None = None,
-        enforce_budget: bool = True) -> AgentResult:
-    """Run one question through the tool-use loop. Never raises; errors land in result.error."""
+        enforce_budget: bool = True, on_event=None) -> AgentResult:
+    """Run one question through the tool-use loop. Never raises; errors land in result.error.
+
+    on_event(event: dict) is called as work happens: {"type": "tool_start", ...} before each
+    tool runs, then the finished "model" / "tool" trace events. Callback errors are ignored.
+    """
+    def emit(event: dict) -> None:
+        if on_event:
+            try:
+                on_event(event)
+            except Exception:  # noqa: BLE001 - a UI callback must not break the loop
+                pass
+
     t_start = time.time()
     model = config.model_for(mode)
     max_iter = max_iterations or config.MAX_TOOL_ITERATIONS
@@ -201,6 +194,7 @@ def ask(question: str, history: list[dict] | None = None, mode: str | None = Non
                 "cache_read": getattr(u, "cache_read_input_tokens", 0) or 0,
                 "cache_write": getattr(u, "cache_creation_input_tokens", 0) or 0,
                 "cost_usd": round(call_cost, 6), "ms": int((time.time() - t0) * 1000)})
+            emit(res.trace[-1])
 
             messages.append({"role": "assistant", "content": _blocks_to_dicts(resp.content)})
             tool_uses = [b for b in resp.content if b.type == "tool_use"]
@@ -214,13 +208,16 @@ def ask(question: str, history: list[dict] | None = None, mode: str | None = Non
             results = []
             for tu in tool_uses:
                 t1 = time.time()
+                emit({"type": "tool_start", "step": step, "tool": tu.name, "args": tu.input})
                 env = tool_registry.execute_tool(tu.name, tu.input, cursor)
                 content = tool_registry.to_model_content(env)
                 res.tool_calls += 1
                 res.trace.append({
                     "type": "tool", "step": step, "tool": tu.name, "args": tu.input,
                     "status": env["status"], "error": env["error"], "chars": len(content),
-                    "ms": int((time.time() - t1) * 1000), "preview": _preview(content)})
+                    "ms": int((time.time() - t1) * 1000), "preview": _preview(content, 300),
+                    "output": content})
+                emit(res.trace[-1])
                 results.append({"type": "tool_result", "tool_use_id": tu.id, "content": content,
                                 "is_error": env["status"] == "error"})
             messages.append({"role": "user", "content": results})
