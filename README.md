@@ -10,7 +10,7 @@ agent-trace sidebar and per-query cost.
 - `pip install -r requirements.txt`
 - `.env` keys:
   - `ANTHROPIC_API_KEY` — required
-  - `AGENT_MODE` — `normal` (Sonnet 4.5) or `cheap` (Haiku 4.5, for debugging)
+  - `AGENT_MODE` — `work` (Sonnet 4.6) or `cheap` (Haiku 4.5, for debugging)
   - `MAX_TOOL_ITERATIONS=6`, `MAX_TOKENS=1500`
 - Smoke test: `python demo\smoke_test.py`
 
@@ -46,7 +46,7 @@ agent-trace sidebar and per-query cost.
 
 ## Cost controls
 
-- Sonnet 4.5 primary, Haiku 4.5 debug
+- Sonnet 4.6 primary, Haiku 4.5 debug
 - Prompt caching on system prompt and tool schemas
 - Tool outputs capped at ~450 tokens at the tool layer
 - Max 6 tool iterations, 1500 output tokens per call

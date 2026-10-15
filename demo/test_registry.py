@@ -195,7 +195,7 @@ try:
 
     client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
     msg = [{"role": "user", "content": "x"}]
-    for model in (config.MODEL_PRIMARY, config.MODEL_CHEAP):
+    for model in (config.MODEL_NAME, config.MODEL_CHEAP):
         try:
             base = client.messages.count_tokens(model=model, messages=msg).input_tokens
             with_tools = client.messages.count_tokens(model=model, messages=msg, tools=tr.get_tools()).input_tokens
