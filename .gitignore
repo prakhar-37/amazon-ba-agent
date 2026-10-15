@@ -1,0 +1,36 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# virtualenv / python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# raw + derived data (multi-GB)
+*.jsonl
+*.jsonl.gz
+*.gz
+*.csv
+*.parquet
+*.duckdb
+*.db
+*.wal
+meta_*/
+review_*/
+data/
+cache/
+
+# streamlit / editor / OS
+.streamlit/secrets.toml
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# keep demo scripts/outputs tracked
+!demo/
