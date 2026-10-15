@@ -164,6 +164,32 @@ def iteration_cap_forces_final_answer():
 
 
 @test
+def on_event_streams_tool_start_and_finish_in_order():
+    fc = FakeClient([
+        response([tool_use(1, "query_category_composition", category="beauty")], "tool_use"),
+        response([text("Done.")], "end_turn"),
+    ])
+    seen = []
+    r = agent.ask("q", con=con, client=fc, ledger=ledger(), on_event=seen.append)
+    assert [(e["type"], e.get("tool", e.get("step"))) for e in seen] == [
+        ("model", 1), ("tool_start", "query_category_composition"),
+        ("tool", "query_category_composition"), ("model", 2)]
+    tool = seen[2]
+    assert tool["output"] and len(tool["preview"]) <= 300 and tool["output"] == r.trace[1]["output"]
+    # a throwing callback must not break the run
+    fc2 = FakeClient([response([text("ok")], "end_turn")])
+    r2 = agent.ask("q", con=con, client=fc2, ledger=ledger(),
+                   on_event=lambda e: (_ for _ in ()).throw(RuntimeError("ui bug")))
+    assert r2.answer == "ok" and r2.error is None
+
+
+@test
+def system_prompt_contains_phase6_fixes():
+    p = agent.SYSTEM_PROMPT
+    assert "hypothesis" in p and "Use 'ratings'" in p and "proxy GMS" in p
+
+
+@test
 def max_tokens_truncation_is_flagged():
     fc = FakeClient([response([text("Half an ans")], "max_tokens")])
     r = agent.ask("q", con=con, client=fc, ledger=ledger())
