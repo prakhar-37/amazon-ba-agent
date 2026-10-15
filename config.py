@@ -30,7 +30,8 @@ MODEL = MODEL_CHEAP if AGENT_MODE == "cheap" else MODEL_PRIMARY
 
 MAX_TOOL_ITERATIONS = int(os.getenv("MAX_TOOL_ITERATIONS", "6"))
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "1500"))
-TOOL_OUTPUT_MAX_CHARS = 1800  # ~450 tokens; tool layer must summarize below this
+# Compact JSON of ids/numbers runs ~2.3 chars/token (measured), so 1200 chars ~ 500 tokens.
+TOOL_OUTPUT_MAX_CHARS = 1200
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
