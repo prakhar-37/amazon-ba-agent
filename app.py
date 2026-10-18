@@ -27,9 +27,9 @@ INFO_SVG = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
             '<circle cx="12" cy="7.5" r="1" fill="#FF9900" stroke="none"/></svg>')
 
 SUGGESTED = [
-    "Which brands dominate Electronics selection, and where are the gaps?",
-    "Run a WBR-style catalog health scan for Grocery.",
-    "How is Amazon's private label performing vs third-party in Beauty?",
+    "For a WBR this week, I need to flag Electronics brands whose selection is growing but whose rating quality is slipping. Show me the top 5 at risk.",
+    "How are Amazon Basics headphones performing in Electronics, and what are the top 3 complaints from verified buyers?",
+    "I'm a buyer deciding whether to expand our Grocery assortment with a new premium coffee brand. What signals from the catalog should inform this decision?",
     "Surface pricing outliers in Electronics that need buyer review.",
     "What are the top-rated Beauty products with low review coverage?",
     "Break down Grocery assortment by subcategory and share.",
