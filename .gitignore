@@ -1,36 +1,47 @@
-# secrets
+# Secrets
 .env
-.env.*
-!.env.example
+.env.local
+*.env
 
-# virtualenv / python
-.venv/
-venv/
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
 .pytest_cache/
-.ipynb_checkpoints/
 
-# raw + derived data (multi-GB)
-*.jsonl
-*.jsonl.gz
-*.gz
-*.csv
-*.parquet
-*.duckdb
-*.db
-*.wal
-meta_*/
-review_*/
-data/
+# Logs
+*.log
 cache/
 
-# streamlit / editor / OS
-.streamlit/secrets.toml
-.vscode/
-.idea/
+# Data files (too big for GitHub)
+*.gz
+*.zip
+data/*.jsonl
+data/*.duckdb
+data/meta/
+data/gz/
+data/raw/
+downloads/
+
+# But KEEP the deploy-ready DB (small)
+!data/amazon_deploy.duckdb
+
+# Backup files from UI edits
+*.bak
+
+# OS
 .DS_Store
 Thumbs.db
 
-# keep demo scripts/outputs tracked
-!demo/
+# IDE
+.vscode/
+.idea/
+
+# Screenshots (keep final demo screenshots)
+demo/screenshots/*.tmp.png
+
+# Streamlit
+.streamlit/secrets.toml
