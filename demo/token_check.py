@@ -25,7 +25,7 @@ samples = {
     "catalog_report(grocery)": pt.catalog_report(con, "grocery"),
     "decompose(electronics)": pt.decompose_metric(con, "electronics"),
     "decompose(elec,Amazon)": pt.decompose_metric(con, "electronics", "Amazon"),
-    "voc_summary": pt.voc_summary(),
+    "voc_summary(amzn basics,headphone)": pt.voc_summary(con, "electronics", "Amazon Basics", "headphone"),
     "product": t.query_product(con, con.execute("SELECT parent_asin FROM products WHERE rating_number>5000 LIMIT 1").fetchone()[0]),
 }
 print(f"{'sample':30s} {'chars':>6s} {'tokens':>7s} rows")

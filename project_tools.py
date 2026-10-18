@@ -2,7 +2,7 @@
 
     catalog_report   - one-call snapshot of a category: brands, mix, price health, anomalies
     decompose_metric - proxy GMS = Traffic x Conversion x ASP for a slice vs its baseline
-    voc_summary      - stub: review text is not loaded in this build
+    voc_summary      - Electronics voice of customer: review stats + most-helpful complaints/praise
 
 Same decomposition math as amazon-metric-decomp (first-order terms + explicit interaction,
 sums exactly to the change), re-implemented here so the three original projects stay untouched.
@@ -188,11 +188,80 @@ def decompose_metric(con, category: str, brand: str | None = None) -> dict:
 
 
 # ------------------------------------------------------------ voc_summary
-def voc_summary(con=None, category: str | None = None, keyword: str | None = None) -> dict:
-    """Stub: review text is not loaded, so the agent should route to catalog tools."""
-    return {
-        "status": "pending_review_data",
-        "message": ("Review text not loaded in this build. Ask about product catalog, brands, "
-                    "pricing, or category composition instead."),
-        "suggested_tools": ["catalog_report", "query_top_brands", "query_price_anomalies"],
-    }
+VOC_CATEGORY = "electronics"
+VOC_EXCERPT_MAX = 240
+VOC_EXCERPT_MIN = 80
+_VOC_FROM = "reviews r JOIN products p ON p.parent_asin = r.parent_asin AND p.category = r.category"
+
+
+def _voc_filter(brand: str | None, keyword: str | None) -> tuple[str, list]:
+    clauses, params = ["r.category = ?"], [VOC_CATEGORY]
+    if brand:
+        clauses.append("(LOWER(p.brand) = LOWER(?) OR LOWER(p.store) = LOWER(?))")
+        params += [brand.strip()] * 2
+    if keyword:  # strpos, not ILIKE: no wildcard surprises from user text
+        clauses.append("(strpos(LOWER(r.title), LOWER(?)) > 0 OR strpos(LOWER(r.text), LOWER(?)) > 0)")
+        params += [keyword.strip()] * 2
+    return " AND ".join(clauses), params
+
+
+def _voc_rows(con, where: str, params: list, star_clause: str, n: int, ex_len: int,
+              drop_brand: bool = False) -> list[dict]:
+    if n <= 0:
+        return []
+    rows = mt._rows(con, f"""
+        SELECT r.rating, r.verified_purchase, r.helpful_vote, p.brand, p.title AS product, r.text
+        FROM {_VOC_FROM} WHERE {where} AND {star_clause} AND LENGTH(TRIM(r.text)) > 20
+        ORDER BY r.helpful_vote DESC, r.timestamp DESC, r.user_id LIMIT ?""", params + [n])
+    out = [{"stars": int(r["rating"]), "verified": bool(r["verified_purchase"]),
+             "helpful": int(r["helpful_vote"]), "brand": mt._clip(r["brand"], 18),
+             "product": mt._clip(r["product"], 28), "excerpt": mt._clip(r["text"], ex_len)} for r in rows]
+    # brand filter already names the brand once in `scope`; repeating it per row only costs tokens
+    return [{k: v for k, v in d.items() if not (k == "brand" and drop_brand)} for d in out]
+
+
+def voc_summary(con, category: str, brand: str | None = None, keyword: str | None = None,
+                limit: int = 6) -> dict:
+    """Voice of customer from the loaded Electronics review sample, joined to products on parent_asin.
+
+    Stats cover every matching review; excerpts are the most-helpful 1-2 star (complaints) and
+    4-5 star (praise) reviews, ranked by helpful votes, shrunk to fit the tool output cap."""
+    if (e := _check_category(category)):
+        return e
+    if category != VOC_CATEGORY:
+        return {"status": "no_reviews_available",
+                "message": f"Review text is loaded for Electronics only, not {category}. "
+                           "Use catalog tools (catalog_report, query_top_brands) for this category."}
+    limit = max(2, min(int(limit), 10))
+    where, params = _voc_filter(brand, keyword)
+    s = mt._one(con, f"""
+        SELECT COUNT(*) AS n, AVG(r.rating) AS avg_rating,
+               100.0 * AVG(CASE WHEN r.rating <= 2 THEN 1 ELSE 0 END) AS p12,
+               100.0 * AVG(CASE WHEN r.rating >= 4 THEN 1 ELSE 0 END) AS p45,
+               100.0 * AVG(CASE WHEN r.verified_purchase THEN 1 ELSE 0 END) AS pv
+        FROM {_VOC_FROM} WHERE {where}""", params)
+    scope = {"category": category, **({"brand": brand} if brand else {}), **({"keyword": keyword} if keyword else {})}
+    if not s["n"]:
+        if brand and mt._one(con, "SELECT 1 AS x FROM products WHERE category = ? AND LOWER(brand) = LOWER(?) LIMIT 1",
+                             [category, brand.strip()]) == {}:
+            return _err(mt._brand_missing(con, category, brand)["insight"])
+        return {"status": "no_matching_reviews", "scope": scope,
+                "message": "No reviews match this brand/keyword in the loaded Electronics sample. "
+                           "Try a broader keyword or drop the brand."}
+    out = {"status": "ok", "scope": scope, "sample_size": int(s["n"]),
+           "avg_rating": mt._r(s["avg_rating"]), "pct_1_2_star": mt._r(s["p12"], 1),
+           "pct_4_5_star": mt._r(s["p45"], 1), "pct_verified": mt._r(s["pv"], 1)}
+    n_c, n_p = (limit + 1) // 2, limit // 2
+
+    def build(ex_len: int, nc: int, np_: int) -> dict:
+        return {**out, "top_complaints": _voc_rows(con, where, params, "r.rating <= 2", nc, ex_len, bool(brand)),
+                "top_praise": _voc_rows(con, where, params, "r.rating >= 4", np_, ex_len, bool(brand))}
+
+    ex_len = VOC_EXCERPT_MAX
+    res = build(ex_len, n_c, n_p)
+    while _size(res) > config.TOOL_OUTPUT_MAX_CHARS and ex_len > VOC_EXCERPT_MIN:  # shorten text first
+        ex_len -= 20
+        for key in ("top_complaints", "top_praise"):
+            for row in res[key]:
+                row["excerpt"] = mt._clip(row["excerpt"], ex_len)
+    return _shrink(res, [("top_praise", 1), ("top_complaints", 1)])  # then drop rows, praise first

@@ -150,13 +150,39 @@ def decompose_brand_case_insensitive():
 
 # --------------------------------------------------------------- voc_summary
 @test
-def voc_stub():
-    r = pt.voc_summary(con, "electronics", "battery")
-    assert r["status"] == "pending_review_data"
-    assert "Review text not loaded" in r["message"]
-    assert r["suggested_tools"] == ["catalog_report", "query_top_brands", "query_price_anomalies"]
-    assert set(r) == {"status", "message", "suggested_tools"}
+def voc_real_electronics_with_brand_and_keyword():
+    r = pt.voc_summary(con, "electronics", brand="Amazon Basics", keyword="headphone", limit=6)
+    assert r["status"] == "ok" and r["sample_size"] > 50
+    assert {"avg_rating", "pct_1_2_star", "pct_4_5_star", "pct_verified"} <= set(r)
+    assert 1 <= r["avg_rating"] <= 5 and 0 <= r["pct_verified"] <= 100
+    assert len(r["top_complaints"]) >= 1 and len(r["top_praise"]) >= 1
+    for row in r["top_complaints"]:
+        assert row["stars"] <= 2 and isinstance(row["verified"], bool) and row["helpful"] >= 0
+        assert len(row["excerpt"]) <= pt.VOC_EXCERPT_MAX
+    assert all(row["stars"] >= 4 for row in r["top_praise"])
+    helpful = [row["helpful"] for row in r["top_complaints"]]
+    assert helpful == sorted(helpful, reverse=True)  # ranked by helpful votes
+    assert size(r) <= config.TOOL_OUTPUT_MAX_CHARS, size(r)
+    r2 = pt.voc_summary(con, "electronics", brand="amazon basics", keyword="HEADPHONE", limit=6)  # case-insensitive
+    assert {k: v for k, v in r.items() if k != "scope"} == {k: v for k, v in r2.items() if k != "scope"}
+
+
+@test
+def voc_unfiltered_includes_brand_per_excerpt():
+    r = pt.voc_summary(con, "electronics", keyword="battery")
+    assert r["status"] == "ok" and r["sample_size"] > 1000
+    assert all("brand" in row and "product" in row for row in r["top_complaints"] + r["top_praise"])
     assert size(r) <= config.TOOL_OUTPUT_MAX_CHARS
+
+
+@test
+def voc_non_electronics_and_edge_cases():
+    for cat in ("beauty", "grocery"):
+        assert pt.voc_summary(con, cat)["status"] == "no_reviews_available"
+    assert "Unknown category" in pt.voc_summary(con, "toys")["error"]
+    assert "No brand" in pt.voc_summary(con, "electronics", brand="Zzzqx Nonexistent")["error"]
+    r = pt.voc_summary(con, "electronics", keyword="zzzqxnotaword")
+    assert r["status"] == "no_matching_reviews"
 
 
 # -------------------------------------------------------------------- report
@@ -172,7 +198,7 @@ for label, res in [
     ("catalog_report(beauty,3)", pt.catalog_report(con, "beauty", 3)),
     ("decompose(electronics)", pt.decompose_metric(con, "electronics")),
     ("decompose(electronics,Amazon)", pt.decompose_metric(con, "electronics", "Amazon")),
-    ("voc_summary", pt.voc_summary(con)),
+    ("voc_summary(amzn basics,headphone)", pt.voc_summary(con, "electronics", "Amazon Basics", "headphone")),
 ]:
     print(f"{label:34s} {size(res):5d} chars")
 sys.exit(1 if failed else 0)

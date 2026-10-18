@@ -104,11 +104,18 @@ _SPECS = [
      _obj({"category": _CATEGORY, "brand": _BRAND}, ["category"])),
 
     ("voc_summary", pt.voc_summary,
-     "Use this when the user asks about customer reviews, complaints, sentiment or review themes. "
-     "Review text is not loaded in this build, so it returns a pending status and suggested catalog "
-     "tools; tell the user this plainly and offer one of the suggested alternatives.",
+     "Use this when the user asks about customer reviews, complaints, praise, sentiment or review themes. "
+     "ELECTRONICS ONLY (other categories return no_reviews_available). Joins written reviews to products and "
+     "returns sample_size, avg_rating, pct_1_2_star, pct_4_5_star, pct_verified, plus top_complaints (1-2 star) "
+     "and top_praise (4-5 star) excerpts, ranked by helpful votes, each with stars, verified purchase flag, "
+     "helpful votes, brand and product. Optional brand and keyword (matched in review title/text) narrow it.",
      _obj({"category": _CATEGORY,
-           "keyword": {"type": "string", "maxLength": 80, "description": "Optional topic keyword."}},
+           "brand": _BRAND,
+           "keyword": {"type": "string", "maxLength": 80,
+                       "description": "Optional word matched in review title or text, e.g. 'battery'."},
+           "limit": {"type": "integer", "minimum": 2, "maximum": 10,
+                     "description": "Total excerpts, split complaints/praise (default 6). Output is size-capped, "
+                                    "so excerpts may be shortened."}},
           ["category"])),
 ]
 
