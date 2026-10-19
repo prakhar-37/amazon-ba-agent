@@ -184,6 +184,27 @@ def on_event_streams_tool_start_and_finish_in_order():
 
 
 @test
+def on_step_fires_once_per_tool_call_with_name_args_latency_cost():
+    fc = FakeClient([
+        response([tool_use(1, "query_category_composition", category="beauty"),
+                  tool_use(2, "query_top_brands", category="beauty", limit=3)], "tool_use"),
+        response([text("Done.")], "end_turn"),
+    ])
+    steps = []
+    r = agent.ask("q", con=con, client=fc, ledger=ledger(), on_step=lambda *a: steps.append(a))
+    assert [s[0] for s in steps] == ["query_category_composition", "query_top_brands"]
+    assert steps[0][1] == {"category": "beauty"} and steps[1][1]["limit"] == 3
+    assert all(s[2] >= 0 for s in steps)
+    call_cost = r.trace[0]["cost_usd"]
+    assert abs(sum(s[3] for s in steps) - call_cost) < 1e-5  # parallel calls split the requesting call's cost
+    assert [e["cost_usd"] for e in r.trace if e["type"] == "tool"] == [s[3] for s in steps]
+    # a throwing on_step must not break the run
+    fc2 = FakeClient([response([tool_use(1, "query_top_brands", category="beauty")], "tool_use"), response([text("ok")], "end_turn")])
+    r2 = agent.ask("q", con=con, client=fc2, ledger=ledger(), on_step=lambda *a: 1 / 0)
+    assert r2.answer == "ok" and r2.error is None
+
+
+@test
 def system_prompt_contains_phase6_fixes():
     p = agent.SYSTEM_PROMPT
     assert "hypothesis" in p and "Use 'ratings'" in p and "proxy GMS" in p

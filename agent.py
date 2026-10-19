@@ -122,17 +122,26 @@ def _preview(s: str, n: int = 160) -> str:
 # ------------------------------------------------------------------- agent
 def ask(question: str, history: list[dict] | None = None, mode: str | None = None, con=None,
         client=None, ledger=LEDGER_PATH, max_iterations: int | None = None,
-        enforce_budget: bool = True, on_event=None) -> AgentResult:
+        enforce_budget: bool = True, on_event=None, on_step=None) -> AgentResult:
     """Run one question through the tool-use loop. Never raises; errors land in result.error.
 
     on_event(event: dict) is called as work happens: {"type": "tool_start", ...} before each
     tool runs, then the finished "model" / "tool" trace events. Callback errors are ignored.
+    on_step(tool, args, latency_s, cost_usd) is called once after every tool call. cost_usd is the
+    model call that requested the tool (split evenly across parallel calls); tools themselves are free.
     """
     def emit(event: dict) -> None:
         if on_event:
             try:
                 on_event(event)
             except Exception:  # noqa: BLE001 - a UI callback must not break the loop
+                pass
+
+    def emit_step(tool: str, args: dict, latency_s: float, cost: float) -> None:
+        if on_step:
+            try:
+                on_step(tool, args, latency_s, cost)
+            except Exception:  # noqa: BLE001
                 pass
 
     t_start = time.time()
@@ -216,8 +225,9 @@ def ask(question: str, history: list[dict] | None = None, mode: str | None = Non
                     "type": "tool", "step": step, "tool": tu.name, "args": tu.input,
                     "status": env["status"], "error": env["error"], "chars": len(content),
                     "ms": int((time.time() - t1) * 1000), "preview": _preview(content, 300),
-                    "output": content})
+                    "output": content, "cost_usd": round(call_cost / len(tool_uses), 6)})
                 emit(res.trace[-1])
+                emit_step(tu.name, tu.input, res.trace[-1]["ms"] / 1000, res.trace[-1]["cost_usd"])
                 results.append({"type": "tool_result", "tool_use_id": tu.id, "content": content,
                                 "is_error": env["status"] == "error"})
             messages.append({"role": "user", "content": results})

@@ -1,4 +1,5 @@
 """Streamlit UI for Amazon BA Agent — Amazon aesthetic."""
+import html
 import io
 import json
 import time
@@ -9,6 +10,7 @@ import streamlit as st
 import agent
 import data_loader
 import theme
+import ui_helpers as ui
 
 st.set_page_config(page_title="Amazon BA Agent", page_icon="📊",
                    layout="wide", initial_sidebar_state="collapsed")
@@ -37,8 +39,8 @@ SUGGESTED = [
 ]
 
 # ---------- state ----------
-for k, v in {"messages": [], "trace": [], "total_latency": 0.0,
-             "total_cost": 0.0, "pending_prompt": None}.items():
+for k, v in {"messages": [], "total_latency": 0.0, "total_cost": 0.0,
+             "pending_prompt": None, "running": False}.items():
     st.session_state.setdefault(k, v)
 
 
@@ -55,30 +57,63 @@ def dataset_counts():
         return fallback
 
 
-def call_agent(q):
-    """Finds the agent's entry function and normalises whatever it returns."""
-    fn = next((getattr(agent, n) for n in ("run_query", "run", "run_agent", "ask", "answer")
-               if callable(getattr(agent, n, None))), None)
-    if fn is None:
-        return {"text": "Could not find run_query / run / run_agent in agent.py.",
-                "trace": [], "latency": 0, "cost": 0}
+def call_agent(q, on_step=None):
+    """Run the agent and return the pieces the UI needs. Never raises."""
     t0 = time.time()
     try:
-        res = fn(q)
+        r = agent.ask(q, on_step=on_step)
     except Exception:
         return {"text": "**Agent error — paste this to Claude:**\n```\n" + traceback.format_exc() + "\n```",
-                "trace": [], "latency": time.time() - t0, "cost": 0}
-    dt = time.time() - t0
-    if isinstance(res, str):
-        return {"text": res, "trace": [], "latency": dt, "cost": 0}
-    if isinstance(res, tuple):
-        res = {"text": res[0], "trace": res[1] if len(res) > 1 else []}
-    get = (lambda k: res.get(k)) if isinstance(res, dict) else (lambda k: getattr(res, k, None))
-    text = get("text") or get("answer") or get("final") or get("response") or get("content") or ""
-    trace = get("trace") or get("tool_calls") or get("steps") or []
-    cost = get("cost") or get("total_cost") or get("cost_usd") or 0
-    lat = get("latency") or get("total_latency") or dt
-    return {"text": str(text), "trace": list(trace), "latency": float(lat), "cost": float(cost)}
+                "trace": [], "latency": time.time() - t0, "cost": 0.0, "error": True}
+    tools = [{k: e.get(k) for k in ("tool", "args", "ms", "cost_usd", "status")}
+             for e in r.trace if e.get("type") == "tool"]
+    return {"text": r.answer or f"**Error:** {r.error}", "trace": tools, "latency": r.elapsed_s,
+            "cost": r.cost_usd, "error": bool(r.error)}
+
+
+def plural(n):
+    return f"{n} tool" + ("" if n == 1 else "s")
+
+
+def fmt_args(args):
+    return ", ".join(f"{k}={v}" for k, v in (args or {}).items()) or "no args"
+
+
+def trace_expander(m):
+    """Collapsed per-answer trace: real tool names, JSON args, latency, cost.
+    One HTML block per tool call: stacked st.markdown/st.code elements overlap under the tight theme gaps."""
+    tools = m.get("trace") or []
+    label = f"How I got this ({plural(len(tools))} · {m.get('latency', 0):.1f}s · ${m.get('cost', 0):.4f})"
+    st.markdown("&nbsp;\n\n&nbsp;")  # spacer: Streamlit strips inline styles; the answer's last line overflows its box
+    with st.expander(label, expanded=False):
+        if not tools:
+            st.markdown('<div class="ba-muted">No tool calls were needed.</div>', unsafe_allow_html=True)
+        blocks = []
+        for i, t in enumerate(tools, 1):
+            args = html.escape(json.dumps(t["args"], indent=2, default=str))
+            err = "" if t["status"] == "ok" else " · error"
+            blocks.append(
+                f'<div style="margin:6px 0 12px"><b>{i}. {html.escape(t["tool"])}</b> '
+                f'· {t["ms"] / 1000:.1f}s · ${t["cost_usd"] or 0:.4f}{err}'
+                f'<pre style="background:#F6F8F8;border:1px solid #D5D9D9;border-radius:8px;padding:8px 10px;'
+                f'margin:6px 0 0;font-size:12px;white-space:pre-wrap;word-break:break-all">{args}</pre></div>')
+        rest = m.get("cost", 0) - sum(t["cost_usd"] or 0 for t in tools)
+        if tools and rest > 0:
+            blocks.append(f'<div style="font-size:12px;color:#565959">Tool cost = the model call that requested it. '
+                          f'Writing the answer: ${rest:.4f}.</div>')
+        if blocks:
+            st.markdown("".join(blocks), unsafe_allow_html=True)
+
+
+def scroll_to_end():
+    """Scroll the newest content into view (anchor sits below the bottom padding)."""
+    st.html('<div id="ba-end"></div><script>document.getElementById("ba-end")'
+            '.scrollIntoView({behavior:"smooth",block:"end"});</script>', unsafe_allow_javascript=True)
+
+
+def start(q):
+    st.session_state.pending_prompt = q
+    st.session_state.running = True
 
 
 def session_markdown():
@@ -131,7 +166,11 @@ st.markdown(f"""
 <div class="ba-breadcrumb">Home &nbsp;/&nbsp; BA Analytics &nbsp;/&nbsp; Dashboard</div>
 """, unsafe_allow_html=True)
 
-prompt = st.chat_input("Ask about Amazon product data...")
+busy = st.session_state.running
+prompt = st.chat_input("Ask about Amazon product data...", disabled=busy)
+if prompt and not busy:
+    start(prompt)
+    st.rerun()
 
 left, center, right = st.columns([18, 52, 30])
 
@@ -140,8 +179,8 @@ with left:
     with st.container(key="left_rail"):
         st.markdown('<div class="ba-section-title">Suggested Queries</div>', unsafe_allow_html=True)
         for i, q in enumerate(SUGGESTED):
-            if st.button(q, key=f"sug_{i}", use_container_width=True):
-                st.session_state.pending_prompt = q
+            if st.button(q, key=f"sug_{i}", use_container_width=True, disabled=busy):
+                start(q)
                 st.rerun()
 
         st.markdown('<div class="ba-divider"></div><div class="ba-section-title">Datasets</div>',
@@ -152,9 +191,8 @@ with left:
         )
         st.markdown(rows, unsafe_allow_html=True)
 
-        if st.button("Clear chat", key="clear_chat", use_container_width=True):
-            for k in ("messages", "trace"):
-                st.session_state[k] = []
+        if st.button("Clear chat", key="clear_chat", use_container_width=True, disabled=busy):
+            st.session_state.messages = []
             st.session_state.total_latency = 0.0
             st.session_state.total_cost = 0.0
             st.rerun()
@@ -163,7 +201,7 @@ with left:
 with center:
     with st.container(key="center_rail"):
         st.markdown('<div class="ba-results-header">Results</div>', unsafe_allow_html=True)
-        if not st.session_state.messages:
+        if not st.session_state.messages and not busy:
             st.markdown('<div class="ba-empty-state">Ask about brands, pricing or category mix across '
                         'Electronics, Beauty and Grocery, or pick a suggested query on the left.</div>',
                         unsafe_allow_html=True)
@@ -172,7 +210,42 @@ with center:
                 if m["role"] == "user":
                     st.markdown(f"**Q: {m['content']}**")
                 else:
-                    st.markdown(m["content"])
+                    st.markdown(ui.escape_dollars(m["content"]))
+                    trace_expander(m)
+
+        # a query is running: show its question now, then the live thinking status under it
+        q = st.session_state.pending_prompt if busy else None
+        if q:
+            with st.container(border=True):
+                st.markdown(f"**Q: {q}**")
+            status = st.status("Agent is thinking…", expanded=True)
+            steps = {"n": 0}
+
+            def on_step(tool, args, latency, cost):
+                steps["n"] += 1
+                status.write(f"🔧 {tool} · {fmt_args(args)} · {latency:.1f}s · ${cost:.4f}")
+                status.update(label=f"Agent is thinking… (step {steps['n'] + 1})", expanded=True)
+
+            scroll_to_end()
+            try:
+                r = call_agent(q, on_step)
+                n = len(r["trace"])
+                status.update(label=f"Done · {plural(n)} · {r['latency']:.1f}s · ${r['cost']:.4f}",
+                              state="error" if r["error"] else "complete", expanded=False)
+                st.session_state.messages += [
+                    {"role": "user", "content": q},
+                    {"role": "assistant", "content": r["text"], "trace": r["trace"],
+                     "latency": r["latency"], "cost": r["cost"]}]
+                st.session_state.total_latency += r["latency"]
+                st.session_state.total_cost += r["cost"]
+                time.sleep(0.6)  # let the Done state register before the page re-renders
+            finally:
+                st.session_state.pending_prompt = None
+                st.session_state.running = False
+            st.session_state.scroll = True
+            st.rerun()
+        elif st.session_state.pop("scroll", False):
+            scroll_to_end()
 
 # ---------- RIGHT ----------
 with right:
@@ -193,18 +266,7 @@ with right:
 </ul>
 <div class="ba-about-body" style="margin-bottom:6px;">Every answer shows the exact tools used, the SQL arguments,
 and the token cost — fully auditable.</div>
-<div class="ba-h">Agent Trace</div>
 """, unsafe_allow_html=True)
-
-        if not st.session_state.trace:
-            st.markdown('<div class="ba-muted">No tool calls yet.</div>', unsafe_allow_html=True)
-        for i, t in enumerate(st.session_state.trace):
-            if isinstance(t, dict):
-                name = t.get("tool") or t.get("name") or f"call {i + 1}"
-                with st.expander(f"{i + 1}. {name}"):
-                    st.code(json.dumps(t, indent=2, default=str), language="json")
-            else:
-                st.markdown(f'<div class="ba-muted">{i + 1}. {t}</div>', unsafe_allow_html=True)
 
         st.markdown(f'<div class="ba-total">Total latency: {st.session_state.total_latency:.1f}s</div>'
                     f'<div class="ba-total">Total cost: ${st.session_state.total_cost:.4f}</div>'
@@ -220,16 +282,3 @@ and the token cost — fully auditable.</div>
         docx_bytes = session_docx() if has else None
         st.download_button("Export to Word", data=docx_bytes or b"", file_name="ba_session.docx",
                            disabled=docx_bytes is None, use_container_width=True)
-
-# ---------- RUN ----------
-q = prompt or st.session_state.pending_prompt
-if q:
-    st.session_state.pending_prompt = None
-    st.session_state.messages.append({"role": "user", "content": q})
-    with st.spinner("Running agent..."):
-        r = call_agent(q)
-    st.session_state.messages.append({"role": "assistant", "content": r["text"]})
-    st.session_state.trace.extend(r["trace"])
-    st.session_state.total_latency += r["latency"]
-    st.session_state.total_cost += r["cost"]
-    st.rerun()
