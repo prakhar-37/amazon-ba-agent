@@ -77,5 +77,12 @@ html, body, .stApp {background:var(--bg) !important;}
 [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"]{background:transparent !important;padding:0 16px !important;max-width:100% !important;}
 [data-testid="stChatInput"]{background:#fff !important;border:1px solid var(--line) !important;border-radius:8px !important;box-shadow:0 2px 8px rgba(0,0,0,.08);}
 [data-testid="stChatInputSubmitButton"]{background:var(--orange) !important;color:#fff !important;border-radius:6px !important;}
+
+/* live thinking status: step lines + spinner alignment */
+.st-key-live_steps [data-testid="stMarkdownContainer"]{margin-bottom:0 !important;}
+[data-testid="stMainBlockContainer"] .st-key-live_steps{gap:10px !important;padding:4px 0 6px;}
+[data-testid="stExpander"] summary{align-items:center !important;}
+[data-testid="stExpander"] summary > span, [data-testid="stExpander"] summary [data-testid="stExpanderIcon"]{display:inline-flex !important;align-items:center !important;align-self:center !important;}
+[data-testid="stExpander"] summary p{line-height:1.3 !important;margin:0 !important;}
 </style>
 """

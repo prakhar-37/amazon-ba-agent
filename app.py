@@ -219,11 +219,12 @@ with center:
             with st.container(border=True):
                 st.markdown(f"**Q: {q}**")
             status = st.status("Agent is thinking…", expanded=True)
+            steps_box = status.container(key="live_steps")  # own block so step lines can be spaced in CSS
             steps = {"n": 0}
 
             def on_step(tool, args, latency, cost):
                 steps["n"] += 1
-                status.write(f"🔧 {tool} · {fmt_args(args)} · {latency:.1f}s · ${cost:.4f}")
+                steps_box.write(f"🔧 {tool} · {fmt_args(args)} · {latency:.1f}s · ${cost:.4f}")
                 status.update(label=f"Agent is thinking… (step {steps['n'] + 1})", expanded=True)
 
             scroll_to_end()
