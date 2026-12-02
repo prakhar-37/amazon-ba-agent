@@ -27,58 +27,59 @@ POS = {"lead": (450, 235), "sql-analyst": (205, 105), "voc-analyst": (695, 105),
 SERVER_POS = {"duckdb": (70, 40), "reviews": (830, 40), "trends": (70, 435)}
 NODE_W, NODE_H, SERVER_W, SERVER_H = 176, 68, 118, 38
 
-COLORS = {"lead": "#0F766E", "sql-analyst": "#14B8A6", "voc-analyst": "#0EA5A4", "trend-analyst": "#2DD4BF",
-          "narrative-writer": "#115E59"}
+COLORS = {"lead": "#232F3E", "sql-analyst": "#146EB4", "voc-analyst": "#FF9900", "trend-analyst": "#067D62",
+          "narrative-writer": "#C45500"}
 
 # Page styles: the frame and the key, which are ordinary HTML.
 CSS = """
-.ag-wrap { border:1px solid #CCFBF1; border-radius:12px; padding:10px 14px 6px; background:#fff; }
+.ag-wrap { border:1px solid #D5D9D9; border-radius:8px; padding:12px 16px 6px; background:#fff;
+           box-shadow:0 2px 5px rgba(15,17,17,.12); }
 .ag-img { width:100%; height:auto; display:block; }
-.ag-legend { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:#475569; padding:4px 2px 8px; }
+.ag-legend { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:#565959; padding:4px 2px 8px; }
 .ag-legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
 """
 
 # Drawing styles. Streamlit strips inline SVG from HTML, so each drawing is embedded as an image,
 # and an image cannot see the page's styles: they travel inside the SVG instead.
 SVG_CSS = """
-svg { font-family:"Segoe UI",system-ui,-apple-system,sans-serif; }
+svg { font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif; }
 .ag-node rect { stroke-width:2; }
-.ag-node text { fill:#0F172A; }
+.ag-node text { fill:#0F1111; }
 .ag-node .n1 { font-weight:700; font-size:15px; }
-.ag-node .n2 { font-size:11px; fill:#475569; }
+.ag-node .n2 { font-size:11px; fill:#565959; }
 .ag-node .n3 { font-size:11px; font-weight:600; }
-.ag-node.idle rect { fill:#F8FAFC; stroke:#CBD5E1; }
-.ag-node.idle .n3 { fill:#94A3B8; }
-.ag-node.unused rect { fill:#F8FAFC; stroke:#E2E8F0; stroke-dasharray:5 4; }
-.ag-node.unused text { fill:#94A3B8; }
-.ag-node.running rect { fill:#CCFBF1; stroke:#14B8A6; stroke-width:4; animation:ag-pulse 1s ease-in-out infinite; }
-.ag-node.delegating rect { fill:#F0FDFA; stroke:#14B8A6; stroke-dasharray:6 4; }
-.ag-node.done rect { fill:#0F766E; stroke:#0F766E; }
+.ag-node.idle rect { fill:#F7F8F8; stroke:#D5D9D9; }
+.ag-node.idle .n3 { fill:#767676; }
+.ag-node.unused rect { fill:#F7F8F8; stroke:#E3E6E6; stroke-dasharray:5 4; }
+.ag-node.unused text { fill:#979797; }
+.ag-node.running rect { fill:#FFF1D6; stroke:#FF9900; stroke-width:4; animation:ag-pulse 1s ease-in-out infinite; }
+.ag-node.delegating rect { fill:#FFF8EA; stroke:#FF9900; stroke-dasharray:6 4; }
+.ag-node.done rect { fill:#232F3E; stroke:#232F3E; }
 .ag-node.done text { fill:#FFFFFF; }
-.ag-node.done .n2 { fill:#CCFBF1; }
-.ag-node.blocked rect { stroke:#DC2626; stroke-width:4; }
-.ag-node .warn { fill:#DC2626 !important; font-size:11px; font-weight:700; }
-.ag-node.done .warn { fill:#FCA5A5 !important; }
-.ag-node .wave { font-size:10px; font-weight:700; fill:#0F766E; }
-.ag-node.done .wave { fill:#CCFBF1; }
+.ag-node.done .n2 { fill:#C8CED6; }
+.ag-node.blocked rect { stroke:#B12704; stroke-width:4; }
+.ag-node .warn { fill:#B12704 !important; font-size:11px; font-weight:700; }
+.ag-node.done .warn { fill:#FFB4A0 !important; }
+.ag-node .wave { font-size:10px; font-weight:700; fill:#C45500; }
+.ag-node.done .wave { fill:#FFC266; }
 @keyframes ag-pulse { 0%,100% { stroke-width:3; } 50% { stroke-width:8; } }
-.ag-edge { stroke:#CBD5E1; stroke-width:2; fill:none; }
-.ag-edge.on { stroke:#14B8A6; stroke-width:4; stroke-dasharray:8 6; animation:ag-flow .7s linear infinite; }
+.ag-edge { stroke:#D5D9D9; stroke-width:2; fill:none; }
+.ag-edge.on { stroke:#FF9900; stroke-width:4; stroke-dasharray:8 6; animation:ag-flow .7s linear infinite; }
 @keyframes ag-flow { to { stroke-dashoffset:-14; } }
 .ag-server rect { stroke-width:2; }
-.ag-server text { fill:#334155; }
+.ag-server text { fill:#37475A; }
 .ag-server .s1 { font-size:12px; font-weight:700; }
 .ag-server .s2 { font-size:10px; }
-.ag-server.idle rect { fill:#F8FAFC; stroke:#CBD5E1; }
-.ag-server.active rect { fill:#14B8A6; stroke:#0F766E; stroke-width:3; animation:ag-pulse 1s ease-in-out infinite; }
-.ag-server.active text { fill:#FFFFFF; }
-.ag-server.unused rect { fill:#F8FAFC; stroke-dasharray:4 3; stroke:#E2E8F0; }
-.ag-server.unused text { fill:#94A3B8; }
-.ag-gantt text { font-size:11px; fill:#475569; }
-.ag-gantt .row-label { font-weight:600; fill:#0F172A; }
-.ag-gantt .grid { stroke:#E2E8F0; stroke-width:1; }
-.ag-gantt .cursor { stroke:#0F766E; stroke-width:2; stroke-dasharray:4 3; }
-.ag-gantt .cursor-label { fill:#0F766E; font-weight:700; }
+.ag-server.idle rect { fill:#F7F8F8; stroke:#D5D9D9; }
+.ag-server.active rect { fill:#FF9900; stroke:#C45500; stroke-width:3; animation:ag-pulse 1s ease-in-out infinite; }
+.ag-server.active text { fill:#0F1111; }
+.ag-server.unused rect { fill:#F7F8F8; stroke-dasharray:4 3; stroke:#E3E6E6; }
+.ag-server.unused text { fill:#979797; }
+.ag-gantt text { font-size:11px; fill:#565959; }
+.ag-gantt .row-label { font-weight:600; fill:#0F1111; }
+.ag-gantt .grid { stroke:#E3E6E6; stroke-width:1; }
+.ag-gantt .cursor { stroke:#C45500; stroke-width:2; stroke-dasharray:4 3; }
+.ag-gantt .cursor-label { fill:#C45500; font-weight:700; }
 """
 
 SVG_OPEN = 'xmlns="http://www.w3.org/2000/svg"'
@@ -281,7 +282,7 @@ def gantt_svg(tl: Timeline, t: float) -> str:
     def bar(y, start, stop, color, opacity=1.0, outline=False):
         stop = tl.duration if stop is None else stop
         w = max(scale(stop) - scale(start), 2.0)
-        style = f'fill="{"#F0FDFA" if outline else color}" stroke="{color}" stroke-width="{2 if outline else 0}"'
+        style = f'fill="{"#FFFFFF" if outline else color}" stroke="{color}" stroke-width="{2 if outline else 0}"'
         return (f'<rect x="{scale(start):.1f}" y="{y + 5}" width="{w:.1f}" height="{row_h - 14}" rx="4" {style} '
                 f'opacity="{opacity}"/>')
 
@@ -306,10 +307,10 @@ def gantt_svg(tl: Timeline, t: float) -> str:
         for call in (c for c in tl.calls if c.agent == agent and c.start <= t):
             end = call.stop if call.stop is not None else t
             parts.append(f'<rect x="{scale(call.start):.1f}" y="{y + 9}" width="{max(scale(end) - scale(call.start), 3):.1f}" '
-                         f'height="{row_h - 22}" rx="2" fill="#0F172A"><title>{html.escape(call.server + "." + call.tool)}</title></rect>')
+                         f'height="{row_h - 22}" rx="2" fill="#0F1111"><title>{html.escape(call.server + "." + call.tool)}</title></rect>')
         for when, who, reason in tl.blocks:
             if who == agent and when <= t:
-                parts.append(f'<text x="{scale(when):.1f}" y="{y + row_h / 2 + 5}" text-anchor="middle" fill="#DC2626" '
+                parts.append(f'<text x="{scale(when):.1f}" y="{y + row_h / 2 + 5}" text-anchor="middle" fill="#B12704" '
                              f'font-weight="700">×<title>{html.escape(reason)}</title></text>')
     cx = scale(t)
     parts.append(f'<line class="cursor" x1="{cx:.1f}" y1="{top}" x2="{cx:.1f}" y2="{height - 26}"/>')
@@ -320,10 +321,10 @@ def gantt_svg(tl: Timeline, t: float) -> str:
 
 
 def legend_html() -> str:
-    items = [("#CCFBF1", "running now (pulsing outline)"), ("#F0FDFA", "lead waiting for its team"),
-             ("#0F766E", "finished"), ("#F8FAFC", "not started or not used"), ("#0F172A", "data call"),
-             ("#DC2626", "blocked by a rule")]
-    chips = "".join(f'<span><i style="background:{c};border:1px solid #94A3B8"></i>{html.escape(label)}</span>' for c, label in items)
+    items = [("#FFF1D6", "running now (pulsing outline)"), ("#FFF8EA", "lead waiting for its team"),
+             ("#232F3E", "finished"), ("#F7F8F8", "not started or not used"), ("#0F1111", "data call"),
+             ("#B12704", "blocked by a rule")]
+    chips = "".join(f'<span><i style="background:{c};border:1px solid #A6A6A6"></i>{html.escape(label)}</span>' for c, label in items)
     return f'<div class="ag-legend">{chips}</div>'
 
 

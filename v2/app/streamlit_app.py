@@ -27,19 +27,42 @@ from orchestrator import main as orchestrator  # noqa: E402
 from orchestrator.templates import TEMPLATES  # noqa: E402
 from orchestrator.tracing import SPAWN_TOOLS, lead_mcp_calls  # noqa: E402
 
-TEAL = "#0F766E"
-TEAL_LIGHT = "#14B8A6"
+INK, NAVY, ORANGE, ORANGE_DARK = "#131A22", "#232F3E", "#FF9900", "#C45500"  # the palette the page uses
 LIVE_TIER = "cheap"
 POLL_SECONDS = 0.5
 FRAME_SECONDS = 0.12  # replay: one frame this often, advancing the run by speed x this
 AUTO = "Let the lead choose"
 
 CSS = f"""<style>
-.ba-header {{ background:{TEAL}; color:#fff; border-radius:10px; padding:14px 20px; margin-bottom:8px; }}
-.ba-header h1 {{ color:#fff; font-size:1.5rem; margin:0; padding:0; }}
-.ba-header p {{ margin:4px 0 0; opacity:.9; font-size:.9rem; }}
-h2, h3 {{ color:{TEAL}; }}
-[data-testid="stMetric"] {{ border-left:4px solid {TEAL_LIGHT}; padding-left:10px; }}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+html, body, .stApp, [class*="st-"], button, input, textarea {{
+  font-family:'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif; }}
+.stApp {{ background:#EAEDED; color:#0F1111; }}
+[data-testid="stHeader"] {{ background:transparent; }}
+.block-container {{ max-width:1280px; padding-top:1.4rem; }}
+.ba-header {{ background:{INK}; color:#fff; border-radius:8px; border-bottom:4px solid {ORANGE};
+  padding:18px 24px 16px; margin-bottom:14px; box-shadow:0 2px 6px rgba(15,17,17,.25); }}
+.ba-header .eyebrow {{ color:{ORANGE}; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }}
+.ba-header h1 {{ color:#fff; font-size:1.7rem; font-weight:700; letter-spacing:-.01em; margin:2px 0 0; padding:0; }}
+.ba-header p {{ margin:6px 0 0; color:#C8CED6; font-size:.9rem; line-height:1.45; }}
+h1, h2, h3, h4 {{ color:#0F1111; font-weight:700; letter-spacing:-.01em; }}
+[data-testid="stMetric"] {{ background:#fff; border:1px solid #D5D9D9; border-top:3px solid {ORANGE};
+  border-radius:8px; padding:10px 14px; box-shadow:0 1px 3px rgba(15,17,17,.08); }}
+[data-testid="stMetricLabel"] p {{ color:#565959; font-size:.8rem; font-weight:500; }}
+[data-testid="stMetricValue"] {{ color:#0F1111; font-weight:700; font-size:1.7rem; }}
+[data-testid="stMetricValue"] div {{ white-space:normal; overflow:visible; text-overflow:clip; }}
+.stTabs [data-baseweb="tab"] p {{ font-weight:600; font-size:1rem; }}
+.stTabs [aria-selected="true"] p {{ color:{ORANGE_DARK}; }}
+.stTabs [data-baseweb="tab-highlight"] {{ background:{ORANGE}; height:3px; }}
+[data-testid="stBaseButton-primary"] {{ background:#FFD814; border:1px solid #FCD200; color:#0F1111;
+  font-weight:600; border-radius:20px; }}
+[data-testid="stBaseButton-primary"]:hover {{ background:#F7CA00; border-color:#F2C200; color:#0F1111; }}
+[data-testid="stBaseButton-secondary"] {{ background:#fff; border:1px solid #D5D9D9; color:#0F1111;
+  border-radius:20px; font-weight:500; }}
+[data-testid="stBaseButton-secondary"]:hover {{ background:#F7FAFA; border-color:{ORANGE}; color:#0F1111; }}
+[data-testid="stExpander"] {{ background:#fff; border:1px solid #D5D9D9; border-radius:8px; }}
+[data-testid="stAlert"] {{ border-radius:8px; }}
+a {{ color:#007185; }}
 {GRAPH_CSS}
 </style>"""
 
@@ -317,7 +340,8 @@ def recorded_tab() -> None:
 def app() -> None:
     st.set_page_config(page_title="BA Agent", page_icon="📊", layout="wide")
     st.html(CSS)
-    st.markdown('<div class="ba-header"><h1>Business Analyst Agent</h1><p>A lead agent delegates to analyst '
+    st.markdown('<div class="ba-header"><div class="eyebrow">Multi-agent analytics</div>'
+                "<h1>Business Analyst Agent</h1><p>A lead agent delegates to analyst "
                 "agents, then a writer produces one page. Review data ends 20 March 2023 and is a non-random "
                 "Electronics sample.</p></div>", unsafe_allow_html=True)
     recorded, live = st.tabs(["Recorded runs", "Live"])
