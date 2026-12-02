@@ -1,0 +1,19 @@
+# Secrets (.env.example is tracked)
+.env
+.env.*
+!.env.example
+
+# Data: never commit database files or review dumps
+*.duckdb
+*.duckdb.wal
+data/*
+!data/README.md
+
+# Runtime output
+runs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
