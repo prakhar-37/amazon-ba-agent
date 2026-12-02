@@ -1,0 +1,202 @@
+MCP Inspector smoke test (CLI mode), 2026-12-01T11:50:53
+inspector 2.17.0, node v24.21.0
+server: v2\mcp_servers\duckdb_server\server.py
+DUCKDB_PATH=C:\ba-agent\data\amazon.duckdb
+
+===== tools/list  (exit 0)
+{
+  "tools": [
+    {
+      "name": "list_tables",
+      "description": "List the database tables with their row counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "list_tablesArguments"
+      }
+    },
+    {
+      "name": "describe_table",
+      "description": "Columns, types and row count of one table.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "title": "Table",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "title": "describe_tableArguments"
+      }
+    },
+    {
+      "name": "get_category_kpis",
+      "description": "KPIs for a category. `start` and `end` are dates (YYYY-MM-DD), both inclusive.\n\nOnly review KPIs follow the date window, and review text exists for electronics only.\nCatalog KPIs are a single snapshot and do not change with the window.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "electronics",
+              "beauty",
+              "grocery"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "start",
+          "end"
+        ],
+        "title": "get_category_kpisArguments"
+      }
+    },
+    {
+      "name": "run_sql",
+      "description": "Run one read-only SELECT or WITH query (DuckDB SQL). At most 200 rows are returned.\n\nLong text cells and very large results are truncated, so select only the columns you need and\naggregate in SQL. reviews.timestamp is Unix milliseconds: make_timestamp(timestamp * 1000).\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "title": "Sql",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sql"
+        ],
+        "title": "run_sqlArguments"
+      }
+    },
+    {
+      "name": "catalog_report",
+      "description": "Snapshot of a category: top brands, sub-category mix, price health, anomalies, narrative.\n\nStatic catalog metadata with no time dimension. Rating counts are a demand proxy, not sales.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "electronics",
+              "beauty",
+              "grocery"
+            ],
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "title": "catalog_reportArguments"
+      }
+    },
+    {
+      "name": "decompose_metric",
+      "description": "PROXY decomposition of GMS per listing into traffic, conversion and ASP, versus a baseline.\n\nWith `brand`, compares the brand with its category; without, the category with all three.\nNot real sales data: traffic is rating counts, conversion is fixed at 0.05. Say so when citing it.\nNo time periods are involved.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "electronics",
+              "beauty",
+              "grocery"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Brand"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "title": "decompose_metricArguments"
+      }
+    },
+    {
+      "name": "price_anomalies",
+      "description": "Products whose ln(price) is more than `z` standard deviations from the category's typical price.\n\nPriced products with at least 10 ratings only. `z` must be between 1 and 5.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "electronics",
+              "beauty",
+              "grocery"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "z": {
+            "default": 2.5,
+            "title": "Z",
+            "type": "number"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "title": "price_anomaliesArguments"
+      }
+    }
+  ]
+}
+
+===== tools/call list_tables  (exit 0)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "[{\"table\":\"products\",\"row_count\":3242200},{\"table\":\"reviews\",\"row_count\":500000}]"
+    }
+  ],
+  "isError": false
+}
+
+===== tools/call get_category_kpis  (exit 0)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"category\":\"electronics\",\"window\":{\"start\":\"2022-10-01\",\"end\":\"2022-12-31\"},\"reviews\":{\"review_count\":13507,\"products_reviewed\":10364,\"avg_rating\":4.22,\"pct_1_2_star\":13.7,\"pct_4_5_star\":79.0,\"pct_verified\":78.9},\"catalog_snapshot\":{\"products\":1610012,\"pct_priced\":32.7,\"median_price\":22.9,\"total_ratings\":290580291,\"rating_weighted_avg\":4.41},\"warnings\":[\"Review KPIs come from a non-random sample.\"],\"review_data_window\":{\"start\":\"1998-03-03\",\"end\":\"2023-03-20\"}}"
+    }
+  ],
+  "isError": false
+}
+
+===== resources/read schema://tables  (exit 0)
+{
+  "contents": [
+    {
+      "uri": "schema://tables",
+      "mimeType": "application/json",
+      "text": "[{\"table\":\"products\",\"row_count\":3242200,\"columns\":[{\"name\":\"category\",\"type\":\"VARCHAR\"},{\"name\":\"parent_asin\",\"type\":\"VARCHAR\"},{\"name\":\"title\",\"type\":\"VARCHAR\"},{\"name\":\"main_category\",\"type\":\"VARCHAR\"},{\"name\":\"store\",\"type\":\"VARCHAR\"},{\"name\":\"brand\",\"type\":\"VARCHAR\"},{\"name\":\"average_rating\",\"type\":\"DOUBLE\"},{\"name\":\"rating_number\",\"type\":\"BIGINT\"},{\"name\":\"price\",\"type\":\"DOUBLE\"},{\"name\":\"cat_l2\",\"type\":\"VARCHAR\"},{\"name\":\"cat_l3\",\"type\":\"VARCHAR\"},{\"name\":\"cat_l4\",\"type\":\"VARCHAR\"},{\"name\":\"date_first_available\",\"type\":\"DATE\"}]},{\"table\":\"reviews\",\"row_count\":500000,\"columns\":[{\"name\":\"parent_asin\",\"type\":\"VARCHAR\"},{\"name\":\"user_id\",\"type\":\"VARCHAR\"},{\"name\":\"rating\",\"type\":\"DOUBLE\"},{\"name\":\"title\",\"type\":\"VARCHAR\"},{\"name\":\"text\",\"type\":\"VARCHAR\"},{\"name\":\"helpful_vote\",\"type\":\"INTEGER\"},{\"name\":\"verified_purchase\",\"type\":\"BOOLEAN\"},{\"name\":\"timestamp\",\"type\":\"BIGINT\"},{\"name\":\"category\",\"type\":\"VARCHAR\"}]}]"
+    }
+  ]
+}
+
