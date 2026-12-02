@@ -1,0 +1,8 @@
+{
+ "key": "3af8e30cf7078036",
+ "judge": "attention-worthy.md",
+ "cost_usd": 0.0006435,
+ "verdict": "PASS",
+ "critique": "The 'Needs attention' section names one specific item: the 'connect, phone, wifi, app' cluster, which grew from 8.5% to 10.2% of low-star reviews between Q3 and Q4 2022 (179 to 189 reviews). The page shows the movement against the prior quarter, which is the kind of evidence that makes it current, and the findings support it. The item is hedged as hypothesis and the page admits its priority is unconfirmed because the rate against all reviews is missing, but that does not make it generic or noise. It is not built on a change the page calls tiny; the 1.7 point share gain is the largest among top clusters. Verdict: PASS.",
+ "error": null
+}

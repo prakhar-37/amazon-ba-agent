@@ -1,0 +1,8 @@
+{
+ "key": "5a6b408ee86604ef",
+ "judge": "explains-without-overclaiming.md",
+ "cost_usd": 0.0011063000000000002,
+ "verdict": "PASS",
+ "critique": "The page keeps mostly to what is shown and labels causes as hypotheses: 'Hypothesis: more unverified reviews are arriving...' and 'Hypothesis: incentivised reviews may be part of the rise', and it says 'No cause is established.' However, there are lapses. The headline and evidence present the drop as fact, which the data supports. The 'Likely causes' section offers the incentivised-review idea on the basis of a single 1-star quote ('One 1-star review describes a seller offering a postcard'), which the findings explicitly say does not show how common incentive offers are; the page does add 'Mention counts do not show how common this is', which partly mitigates. The 'Spread across sub-categories' line says 'Seven of eight listed sub-categories fell; none rose', which the trend findings support but the page frames as a finding without noting the small bases. The 'Not one brand' bullet asserts a negative conclusion ('the largest brand declines are small') that the findings only call 'likely within noise' and unconfirmed; the page presents it as settled. The 'Not star mix' and 'Not product concentration' lines are fair descriptions of checked results. Overall the separation of evidence from suggestion is largely maintained, with the brand and incentive points somewhat over-stated.",
+ "error": null
+}

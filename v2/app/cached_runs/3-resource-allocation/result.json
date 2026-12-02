@@ -1,0 +1,44 @@
+{
+ "run_id": "20261201-205728-b9e4fb",
+ "run_dir": "<run>",
+ "question": "Using Q4 2022 evidence, should the Electronics team spend its next unit of effort on headphones or on computer accessories?",
+ "tier": "cheap",
+ "api_base": "default",
+ "system": "orchestrator",
+ "assigned_template": "resource_allocation",
+ "models": {
+  "lead": "claude-haiku-5-5",
+  "sql-analyst": "claude-haiku-5-5",
+  "voc-analyst": "claude-haiku-5-5",
+  "trend-analyst": "claude-haiku-5-5",
+  "narrative-writer": "claude-haiku-5-5"
+ },
+ "cache_key": "7bd2e130571edb95",
+ "status": "ok",
+ "error": null,
+ "answer": "**Headline answer:** Put the next unit of effort on headphones first. In Q4 2022 (Electronics sample, 1 Oct to 31 Dec 2022), headphones had a 16.38% 1\u20132 star share, against 13.41% for computer accessories and 13.74% for all Electronics. The evidence is thin: the headphone base is 1,600 reviews, roughly \u00b11.8 points. Headphone complaints point to build, battery and standby problems, but that reading is a hypothesis. The accessory side is only partly covered.\n\n**Unavailable or incomplete:**\n- Sentiment by product group was not split out.\n- Complaint-cluster shares for each group were not completed.\n- The accessory complaint picture rests on keyword searches (\"mouse\", \"cable\") and a hypothesis about charging failures.\n- Trend analysis was not run, since this class does not use it.\n\n**Output:** <run>\\one_pager.md",
+ "total_cost_usd": 0.01901826,
+ "subtype": "success",
+ "num_turns": 6,
+ "model_usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 46,
+   "outputTokens": 21906,
+   "cacheReadInputTokens": 159366,
+   "cacheCreationInputTokens": 51736,
+   "webSearchRequests": 0,
+   "costUSD": 0.01901826,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7934,
+   "cacheCreationEphemeral5mInputTokens": 51736,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "duration_s": 82.8,
+ "template": "resource_allocation",
+ "problems": []
+}

@@ -1,0 +1,25 @@
+{"role": "voc-analyst",
+ "question": "What are the complaint themes in Electronics reviews for Q4 2022 (2022-10-01 to 2022-12-31) compared with the prior equal-length period, and what sentiment or complaint measures could be misreading review health?",
+ "claims": [
+  {"claim": "Low-star (1-2 star) reviews in Q4 2022 numbered 1,856, down from 2,113 in the prior period (2022-07-01 to 2022-09-30), a drop of 257 reviews.", "evidence": "get_complaint_clusters category=electronics start=2022-10-01 end=2022-12-31 (previous_window low_star_reviews 2113)", "type": "finding"},
+  {"claim": "The largest complaint cluster, 'broke / charge / waste' (battery, junk, returned), held steady at 375 reviews (20.2% of low-star) vs 431 (20.4%) before. Quotes describe products that fail or do not perform: 'Does not do what it claims' (verified, 1 star, 2022-10-19) and 'Gets oven hot! Battery lasts a very short time!' (not verified, 1 star, 2022-10-15). Theme name is a hypothesis drawn from keywords and quotes.", "evidence": "get_complaint_clusters and get_cluster_quotes category=electronics cluster_id=0 start=2022-10-01 end=2022-12-31", "type": "finding"},
+  {"claim": "The 'connect / phone / wifi' cluster rose from 179 reviews (8.5% share) to 189 (10.2%) in Q4 2022, the one large cluster that grew in both count and share. Quotes point to app and device compatibility after new phone releases: 'The net functionality breaks on this device every time a new phone is released' (verified, 1 star, 2022-11-12). Theme name is a hypothesis.", "evidence": "get_complaint_clusters and get_cluster_quotes category=electronics cluster_id=4 start=2022-10-01 end=2022-12-31", "type": "finding"},
+  {"claim": "Sentiment is a poor health read here. Across 13,507 Electronics reviews in Q4 2022, average compound is 0.259 and 78.7% are positive, yet 24.5% of low-star reviews have positive text. The 'small / broken / size' cluster (190 reviews) is mixed: its quotes are about antenna positioning, drive bad sectors and a product video, not packaging or missing parts, so the label overstates shipping or size complaints.", "evidence": "sentiment_summary category=electronics start=2022-10-01 end=2022-12-31; get_cluster_quotes category=electronics cluster_id=1 start=2022-10-01 end=2022-12-31", "type": "finding"},
+  {"claim": "A keyword search for 'missing' in 1-2 star reviews matched 14 reviews (0.75% of 1,856 low-star reviews in the window), and the excerpts shown concern a missing part on a pedometer, missing features on a camera and missing product details on a surge protector. This does not support a large missing-parts theme, though the search only checked one word.", "evidence": "search_reviews category=electronics query=missing start=2022-10-01 end=2022-12-31 max_stars=2 limit=3", "type": "finding"},
+  {"claim": "The 'work / tried / remote' cluster fell from 223 reviews (10.6%) to 170 (9.2%), and 'usb / customer / service' rose slightly from 177 to 180 (9.7% share vs 8.4%). Neither change is large enough to call a trend from this sample alone; the cluster quotes were not read.", "evidence": "get_complaint_clusters category=electronics start=2022-10-01 end=2022-12-31", "type": "finding"}
+ ],
+ "caveats": [
+  "Data window: Electronics reviews only, a non-random sample of 500,000 dated 1998-03-03 to 2023-03-20. Clusters and sentiment cover 2021-01-01 onward. The Q4 2022 window is 2022-10-01 to 2022-12-31 (full quarter); the prior comparison window is 2022-07-01 to 2022-09-30 as returned by the tool.",
+  "Cluster names are machine-made keyword lists. Cluster 1 and cluster 0 mix topics, so theme names are hypotheses drawn from quotes.",
+  "Quotes are excerpts (truncated by the tool) and illustrate themes only; they do not show how common a detail is. Verified status is given per quote where stated.",
+  "search_reviews counts reviews that mention a word, not complaints about a product or category; the count is 14 for 'missing'.",
+  "VADER sentiment misses sarcasm and factual complaints; the 24.5% low-star-positive-text figure may partly reflect scoring error, not buyer satisfaction.",
+  "Sample is non-random, so shares and changes describe this sample only."
+ ],
+ "open_questions": [
+  "Whether the connect/phone/wifi rise is tied to specific phone releases or app updates (not checkable with these tools).",
+  "Whether the 'small / broken / size' cluster contains any real shipping or packaging complaints once it is split by topic.",
+  "Whether the low-star-but-positive-text share (24.5%) is driven by review wording such as sarcasm, or by reviewers who praise the product but rate it low for other reasons.",
+  "Product-level and sales-normalised complaint rates (the tools cannot count product groups; sql-analyst scope).",
+  "Monthly direction within the quarter (trend-analyst scope)."
+ ]}

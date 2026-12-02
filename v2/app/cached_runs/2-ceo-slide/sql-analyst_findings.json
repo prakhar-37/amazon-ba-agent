@@ -1,0 +1,36 @@
+{"role": "sql-analyst",
+ "question": "Quantify Electronics performance in Q4 2022 (2022-10-01 to 2022-12-31) for one CEO slide: review volume, average rating, share of 1-2 star and 4-5 star reviews, verified share, and catalog context (top brands, price health, anomalies).",
+ "claims": [
+  {"claim": "Electronics Q4 2022 (2022-10-01 to 2022-12-31): 13,507 reviews across 10,364 products, average rating 4.22, 13.7% of reviews are 1-2 star, 79.0% are 4-5 star, 78.9% are verified.",
+   "evidence": "get_category_kpis(category='electronics', start='2022-10-01', end='2022-12-31')",
+   "type": "finding"},
+  {"claim": "Prior comparable window Q3 2022 (2022-07-01 to 2022-09-30): 12,952 reviews, 9,836 products, average rating 4.14, 16.3% 1-2 star, 76.8% 4-5 star, 85.8% verified. Versus Q3, Q4 shows a lower 1-2 star share (13.7% vs 16.3%), a higher 4-5 star share (79.0% vs 76.8%) and a lower verified share (78.9% vs 85.8%). Context only, not a trend analysis.",
+   "evidence": "get_category_kpis(category='electronics', start='2022-07-01', end='2022-09-30')",
+   "type": "finding"},
+  {"claim": "Catalog snapshot (not time-bound): 1,610,012 Electronics products, 32.7% priced, median price $22.90, trimmed mean $75.01, raw mean $96.46 (skewed by outliers), p99 $1,291. Rating-weighted catalog average 4.41 across 290,580,291 total ratings.",
+   "evidence": "catalog_report(category='electronics') and get_category_kpis catalog_snapshot fields",
+   "type": "finding"},
+  {"claim": "Top brands by rating volume (demand proxy, not sales): Amazon 6.5% of rating volume (catalog avg 4.55, median price $75.48); Amazon Basics 4.2% (4.56, $18.79); Apple 2.1% (4.64, $79.00). Top 5 brands together hold 16.3%.",
+   "evidence": "catalog_report(category='electronics') top_brands and narrative",
+   "type": "finding"},
+  {"claim": "Price outliers: 18,606 priced listings (3.5%) sit beyond 2 sigma on ln(price), 18,142 high and 464 low. One example is Griffin iTrip Pocket FM Transmitter (B000OQB76G) listed at $0.01 (z = -6.7).",
+   "evidence": "catalog_report(category='electronics') anomalies and narrative",
+   "type": "finding"},
+  {"claim": "Category mix: Computers & Accessories is 40.2% of products and 42.9% of rating volume; Camera & Photo is 16.0% of products but 7.9% of rating volume, the widest catalog-vs-demand gap.",
+   "evidence": "catalog_report(category='electronics') cat_l2_mix",
+   "type": "finding"}
+ ],
+ "caveats": [
+  "Data window: Electronics reviews are a non-random sample of 500,000 dated 1998-03-03 to 2023-03-20. Q4 2022 and Q3 2022 are both fully inside this window. Nothing after 2023-03-20 exists, and no Q3 2023 data is available.",
+  "Catalog metrics (1,610,012 products, brands, prices) are a single snapshot with no sales, traffic or history. They do not change with the review window.",
+  "rating_number and brand rating volume are a demand proxy, not sales.",
+  "Review KPIs come from a non-random sample, so percentages describe the sample, not all Electronics reviews on Amazon.",
+  "Q3 2022 comparison is sequential context only. Month-over-month and year-over-year trend, movers and anomalies belong to trend-analyst.",
+  "Complaint themes and quotes are out of scope (voc-analyst).",
+  "Brand and product ratings are catalog averages, not the review-window averages."
+ ],
+ "open_questions": [
+  "Year-over-year comparison for Q4 2021 was not pulled (out of scope for this brief).",
+  "Shares by brand or sub-category within the Q4 2022 review window were not computed; the brand figures are catalog-wide snapshots.",
+  "The 1-2 star share by sub-category for Q4 2022 was not computed."
+ ]}

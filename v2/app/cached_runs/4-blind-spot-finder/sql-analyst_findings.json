@@ -1,0 +1,36 @@
+{"role": "sql-analyst",
+ "question": "Quantify Electronics review health for Q4 2022 (2022-10-01 to 2022-12-31) and identify what a headline KPI view could hide (mix shifts, product concentration, verified share, large products driving the average). Q4 2021 as comparison.",
+ "claims": [
+  {"claim": "Electronics Q4 2022 headline: 13,507 reviews across 10,364 products; avg rating 4.22; 13.7% of reviews are 1-2 star; 78.9% verified; 79.0% are 4-5 star.",
+   "evidence": "mcp__duckdb__get_category_kpis(category=electronics, start=2022-10-01, end=2022-12-31)",
+   "type": "finding"},
+  {"claim": "Verified share fell from 87.46% in Q4 2021 (11,033 reviews) to 78.87% in Q4 2022 (13,507 reviews), about 8.6 points. Avg rating rose from 4.137 to 4.22 and 1-2 star share fell from 16.34% to 13.74% over the same period. The verified drop is not explained by this query and may partly reflect mix.",
+   "evidence": "mcp__duckdb__run_sql: reviews JOIN products on parent_asin AND category, filtered to category=electronics, Q4 2022 vs Q4 2021 windows; aggregates of rating<=2, rating=5, verified_purchase, AVG(rating).",
+   "type": "finding"},
+  {"claim": "Concentration is low at the review level: the top 10 products account for 1.9% of Q4 2022 reviews, and the most-reviewed product has 37 reviews. However, 8,622 of 10,364 reviewed products (83.2%) have exactly one review in the window, so the average is built from thin per-product evidence.",
+   "evidence": "mcp__duckdb__run_sql: per-parent_asin COUNT(*) for Q4 2022 reviews, top-10 share, MAX, and count where n=1.",
+   "type": "finding"},
+  {"claim": "Sub-category mix barely moved: Computers & Accessories is 5,429 of 13,507 Q4 2022 reviews (40.2%) vs 4,262 of 11,033 in Q4 2021 (38.6%); Headphones, Earbuds & Accessories is 1,600 (11.8%) vs 1,283 (11.6%). Within Q4 2022, Computers & Accessories has 13.4% 1-2 star and 77.5% verified; Headphones 16.4% and 79.9%; Car & Vehicle Electronics 18.4% (282 reviews); GPS 19.2% (167); Security & Surveillance 19.2% (167). Category-wide Q4 2022 1-2 star rate is 13.7%. Unlabelled products (cat_l2 null) are 1,051 reviews (7.8%) with 16.3% 1-2 star.",
+   "evidence": "mcp__duckdb__run_sql: reviews JOIN products grouped by products.cat_l2, Q4 2022 and Q4 2021 counts, rating<=2 share and verified share by group.",
+   "type": "finding"},
+  {"claim": "Share of 1-2 star reviews is higher in smaller automotive, GPS and security sub-categories (18-19%) than in the category average (13.7%), but these groups are small (167 to 282 reviews each), so their rates carry wide uncertainty. Their rates are not a complaint theme and are not verified against text here.",
+   "evidence": "Same run_sql as the sub-category claim; group sizes n_q4_22 and pct_1_2_q4_22.",
+   "type": "hypothesis"},
+  {"claim": "Catalog context: the catalog snapshot shows 1,610,012 Electronics products, 32.7% priced, median price 22.9, and rating-weighted average 4.41. This is a snapshot and does not change with the window; it is not sales or traffic.",
+   "evidence": "mcp__duckdb__get_category_kpis(category=electronics, start=2022-10-01, end=2022-12-31), catalog_snapshot block.",
+   "type": "finding"}
+ ],
+ "caveats": [
+  "Data window: Electronics reviews are a non-random sample of 500,000, dated 1998-03-03 to 2023-03-20. Q4 2022 (2022-10-01 to 2022-12-31) is the focus window, Q4 2021 (2021-10-01 to 2021-12-31) the comparison. Nothing after 2023-03-20 exists, so no Q1 2023 or later quarters are covered.",
+  "Review KPIs come from a non-random sample, so shares describe the sample, not all Amazon reviews.",
+  "Catalog KPIs are a single snapshot with no time dimension, no sales and no traffic.",
+  "Sub-category rates are in-sample counts; small groups (under 300 reviews) are unstable.",
+  "The 1-2 star share is a share of all reviews in the group, not a count of complaints; complaint themes are out of scope (voc-analyst).",
+  "The verified-share drop is not decomposed by rating, sub-category or product within this run."
+ ],
+ "open_questions": [
+  "Whether the 8.6-point verified-share drop is driven by mix within sub-categories or by a change in verification practice; needs a rate-by-group decomposition.",
+  "Whether the 37-review top product drives its sub-category's 1-2 star rate; not tested here.",
+  "Whether the 1-2 star rate of the small automotive, GPS and security groups holds in a larger sample.",
+  "Monthly path within Q4 2022 is not covered here (trend-analyst)."
+ ]}

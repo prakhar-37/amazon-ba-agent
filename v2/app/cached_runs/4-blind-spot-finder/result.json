@@ -1,0 +1,44 @@
+{
+ "run_id": "20261201-205905-b0f0c8",
+ "run_dir": "<run>",
+ "question": "What are we missing in how we read Electronics review health for Q4 2022?",
+ "tier": "cheap",
+ "api_base": "default",
+ "system": "orchestrator",
+ "assigned_template": "blind_spot_finder",
+ "models": {
+  "lead": "claude-haiku-5-5",
+  "sql-analyst": "claude-haiku-5-5",
+  "voc-analyst": "claude-haiku-5-5",
+  "trend-analyst": "claude-haiku-5-5",
+  "narrative-writer": "claude-haiku-5-5"
+ },
+ "cache_key": "26c69e30d972948d",
+ "status": "ok",
+ "error": null,
+ "answer": "**Headline answer:** The Q4 2022 headline looks good, but the headline numbers hide a problem. Q4 2022 Electronics had 13,507 reviews, an average rating of 4.22, and 13.7% 1\u20132 star reviews. The biggest blind spot is verified share, which fell from 87.5% in Q4 2021 to 78.9%. Mix shifts explain only about 0.3 points of that drop. The fall sits within reviews of products seen in only one quarter, and the cause is untested. Those reviews may be less trustworthy, so treat the average rating with caution. Other blind spots: 83% of products have a single review, so averages rest on thin evidence. Sentiment scoring misreads complaints: 24.5% of low-star reviews have positive text. Complaint clusters are keyword-based and need quote checks.\n\n**Unavailable or limited:** Monthly verified-share series and the overall quarter-on-quarter mix-adjusted rate were not returned. Seasonality is not established, since no Q4 volume anomalies were flagged. Figures are from a non-random sample and the catalog is a snapshot with no sales data.\n\n**Output:** <run>\\one_pager.md",
+ "total_cost_usd": 0.03286554000000001,
+ "subtype": "success",
+ "num_turns": 8,
+ "model_usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 68,
+   "outputTokens": 39713,
+   "cacheReadInputTokens": 257999,
+   "cacheCreationInputTokens": 83378,
+   "webSearchRequests": 0,
+   "costUSD": 0.03286554000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 14257,
+   "cacheCreationEphemeral5mInputTokens": 83378,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "duration_s": 117.0,
+ "template": "blind_spot_finder",
+ "problems": []
+}

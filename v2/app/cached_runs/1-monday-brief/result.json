@@ -1,0 +1,44 @@
+{
+ "run_id": "20261201-205118-cc4017",
+ "run_dir": "<run>",
+ "question": "Monday brief: what changed in Electronics reviews in Q4 2022, and what needs attention first?",
+ "tier": "cheap",
+ "api_base": "default",
+ "system": "orchestrator",
+ "assigned_template": "monday_brief",
+ "models": {
+  "lead": "claude-haiku-5-5",
+  "sql-analyst": "claude-haiku-5-5",
+  "voc-analyst": "claude-haiku-5-5",
+  "trend-analyst": "claude-haiku-5-5",
+  "narrative-writer": "claude-haiku-5-5"
+ },
+ "cache_key": "70437a432a72e64f",
+ "status": "ok",
+ "error": null,
+ "answer": "Q4 2022 shows fewer low-star reviews and no clear rise in complaints. Review volume rose and average rating improved from about 4.12\u20134.17 to 4.20\u20134.25. The one signal to check first is a wifi/app connectivity complaint cluster, which grew from 8.5% to 10.2% of low-star reviews. That cause is still a hypothesis.\n\nUnavailable analyses: search_reviews was not run, brand movers were not run, there was no year-over-year comparison, and there was no Q3 2022 sentiment baseline. The 12-month anomaly baseline may also treat seasonality as anomalous. Data window: Electronics reviews, 1998-03-03 to 2023-03-20; March 2023 excluded.\n\nBrief: <run>\\one_pager.md",
+ "total_cost_usd": 0.016379910000000004,
+ "subtype": "success",
+ "num_turns": 5,
+ "model_usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 32,
+   "outputTokens": 17333,
+   "cacheReadInputTokens": 96821,
+   "cacheCreationInputTokens": 53936,
+   "webSearchRequests": 0,
+   "costUSD": 0.016379910000000004,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6368,
+   "cacheCreationEphemeral5mInputTokens": 53936,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "duration_s": 58.0,
+ "template": "monday_brief",
+ "problems": []
+}

@@ -1,0 +1,36 @@
+{"role": "voc-analyst",
+ "question": "What do customers complain about for headphones and for computer accessories in Q4 2022, and how negative is sentiment for each group, to show which group has the more actionable complaint pressure?",
+ "claims": [
+  {"claim": "Electronics low-star reviews in Q4 2022 (2022-10-01 to 2022-12-31) numbered 1,856, down from 2,113 in the prior quarter (2022-07-01 to 2022-09-30). The largest complaint cluster is 'broke / charge / waste' with 375 reviews (20.2% of the window), versus 431 (20.4%) in the prior quarter.",
+   "evidence": "get_complaint_clusters category=electronics start=2022-10-01 end=2022-12-31 limit=8",
+   "type": "finding"},
+  {"claim": "The word 'headphones' appears in 49 of the 1,856 low-star (1-2 star) Electronics reviews in Q4 2022 (2.64%). These are reviews that mention the word, not a count of headphone complaints. Excerpts cover fit and build, battery, and a device that keeps beeping when switched off. Verified example, 2022-11-17, 1 star: \"$300 for apair of headphones that died 3months\" (Sony WH-1000XM4 listing). Unverified example, 2022-12-19, 2 stars: \"These headphones will not shut up\", with the excerpt \"Even when all other bluetooth devices are turned off, these things will keep beeping at me.\"",
+   "evidence": "search_reviews category=electronics query=headphones start=2022-10-01 end=2022-12-31 max_stars=2 limit=5",
+   "type": "finding"},
+  {"claim": "The word 'keyboard' appears in 45 of the 1,856 low-star Electronics reviews in Q4 2022 (2.42%). Most excerpts are about accessories that are not computer keyboards, such as tablet keyboard cases, a virtual laser keyboard, and a KVM switch. The one computer-accessory complaint shown: verified, 2022-10-05, 1 star, KVM switch, \"the keyboard would not be detected by either PC\".",
+   "evidence": "search_reviews category=electronics query=keyboard start=2022-10-01 end=2022-12-31 max_stars=2 limit=5",
+   "type": "finding"},
+  {"claim": "Theme (hypothesis): headphone complaints in Q4 2022 cluster around build quality and fit, battery or charging life, and connection or standby behaviour. Only five excerpts were read, so this is a hypothesis, not a measured share.",
+   "evidence": "search_reviews 'headphones' (quotes above); keyword cluster 'sound / tv / volume' (174 reviews, 9.4%) lists 'headphones' among its top terms",
+   "type": "hypothesis"},
+  {"claim": "Theme (hypothesis): computer-accessory complaints in Q4 2022 centre on compatibility and set-up, such as KVM switches not detecting keyboards and small or poorly made peripherals. The 'small / broken / size' cluster (190 reviews, 10.2%) lists 'mouse' among its top terms, but no mouse-specific search was run.",
+   "evidence": "get_complaint_clusters (cluster 1 'small / broken / size', top terms include 'mouse', 'keyboard' search excerpts)",
+   "type": "hypothesis"},
+  {"claim": "Sentiment could not be compared for the two groups. sentiment_summary was not run, and the 'computer accessories' and mouse/cable terms were not searched, because of the tool-call limit. Both group-level negativity comparisons remain open.",
+   "evidence": "tool-call budget; no sentiment_summary call made",
+   "type": "finding"}
+ ],
+ "caveats": [
+  "Data window: Electronics only, a non-random sample of 500,000 reviews dated 1998-03-03 to 2023-03-20. Complaint clusters cover reviews from 2021-01-01; this analysis uses Q4 2022 (2022-10-01 to 2022-12-31), with the prior quarter 2022-07-01 to 2022-09-30 for comparison. Nothing after 2023-03-20 exists, and no Q3 2023 data.",
+  "search_reviews counts are reviews that mention the words (for example 'headphones'), not a count of headphone or accessory complaints or a share of any product group. Excerpts were checked for relevance; several matching reviews are about other products.",
+  "Complaint clusters are electronics-wide keyword groups, not headphone or accessory groups. The headphone and keyboard themes are read from a handful of excerpts and are hypotheses.",
+  "The first three calls failed because the category must be lowercase ('electronics'). Those failed calls used tool-call budget, and the run hit the 6-call limit.",
+  "Non-random sample; the 1,856 low-star count is from this sample.",
+  "Quotes are verbatim from the tool results. Verified status is shown per quote: the headphone 'died 3months' review and the keyboard 'not an actual keyboard' review are verified; the beeping headphone review is not verified."
+ ],
+ "open_questions": [
+  "Sentiment (VADER) by group for headphones versus computer accessories in Q4 2022 is not yet measured. Run sentiment_summary for each group.",
+  "Mouse, cable, and 'computer accessories' searches were not run, so the accessories theme is only partly covered.",
+  "Headphone and accessory complaint shares within the electronics clusters are not measured. The 'sound / tv / volume' and 'small / broken / size' clusters need quote reads before they are attributed to either group.",
+  "Which group has more actionable complaint pressure depends on sentiment and on whether the complaints are fixable (for example, firmware or set-up guidance). Neither is measured yet."
+ ]}

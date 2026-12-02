@@ -1,0 +1,33 @@
+{"role": "trend-analyst",
+ "question": "Is Q4 2022 Electronics review health a quarter-level picture that hides monthly movement, seasonality or mix shifts in review count, average rating, 1-2 star share, 4-5 star share and verified share?",
+ "claims": [
+  {"claim": "Q4 2022 (Oct-Dec) Electronics review count was 13,507 against 11,033 in Q4 2021, +22.4%. Monthly counts were Oct 4,385, Nov 4,305, Dec 4,817, so December was the largest month of the quarter.",
+   "evidence": "mcp__trends__yoy {category: electronics, start: 2022-10-01, end: 2022-12-31}; mcp__trends__get_series {metric: review_count not requested; monthly counts taken from get_series avg_rating and pct_1_2_star 2021-01-01 to 2022-12-31 output}",
+   "type": "finding"},
+  {"claim": "The 1-2 star share fell in every month of Q4 2022 (Oct 14.2%, Nov 14.0%, Dec 13.0%), against Oct 17.6%, Nov 16.1%, Dec 15.4% in Q4 2021. The quarter figure (13.7% vs 16.3%, -2.6 points) therefore reflects a steady monthly decline, not one month.",
+   "evidence": "mcp__trends__get_series {category: electronics, metric: pct_1_2_star, start: 2021-01-01, end: 2022-12-31}; mcp__trends__yoy {category: electronics, start: 2022-10-01, end: 2022-12-31}",
+   "type": "finding"},
+  {"claim": "Two Q4 2022 months were flagged as low anomalies on 1-2 star share: Oct 2022 at 14.2% (z -2.65, baseline mean 16.53) and Dec 2022 at 13.0% (z -2.51, baseline mean 16.07). Nov 2022 was not flagged. Earlier high anomalies were Jun 2021 (16.6%) and Sep 2021 (17.7%).",
+   "evidence": "mcp__trends__detect_anomalies {category: electronics, metric: pct_1_2_star, start: 2021-01-01, end: 2022-12-31, z: 2.5, baseline_months: 12}",
+   "type": "finding"},
+  {"claim": "Average rating rose modestly into Q4 2022: Oct 4.20, Nov 4.21, Dec 4.25, quarter 4.22 against 4.14 in Q4 2021 (+0.08). The 4-5 star share was 79.0% against 76.9% (+2.1 points). Verified share fell sharply to 78.9% from 87.5% (-8.6 points), a quarter-level figure with no monthly breakdown fetched.",
+   "evidence": "mcp__trends__get_series {category: electronics, metric: avg_rating, start: 2021-01-01, end: 2022-12-31}; mcp__trends__yoy {category: electronics, start: 2022-10-01, end: 2022-12-31}",
+   "type": "finding"},
+  {"claim": "Whether the Q4 2022 movement is seasonal or a shift in sub-category mix is not established. The 1-2 star share had already been trending down from its Sep 2021 high (17.7%) through 2022 with swings (Jan 16.2%, May 18.2%, Jun 15.4%). A sub-category or verified-share monthly check would be needed to separate these explanations.",
+   "evidence": "mcp__trends__get_series {category: electronics, metric: pct_1_2_star, start: 2021-01-01, end: 2022-12-31}; mcp__trends__detect_anomalies {category: electronics, metric: pct_1_2_star}",
+   "type": "hypothesis"}
+ ],
+ "caveats": [
+  "Data window: Electronics reviews only, a non-random sample of 500,000, dated 1998-03-03 to 2023-03-20. March 2023 is partial and excluded from this analysis. The latest full quarter is Q4 2022. Monthly series here cover 2021-01 to 2022-12.",
+  "Review counts reflect the sample, not sales, traffic or market demand. Monthly counts per month are roughly 3,400 to 4,800, so monthly rate changes are sample-based.",
+  "Two get_series calls first failed because dates must be YYYY-MM-DD. They were retried with full dates. This used 6 tool calls, the limit.",
+  "top_movers by sub_category and detect_anomalies for review_count were not run because of the call limit. No sub-category mix analysis was done.",
+  "Verified share has only the quarter-level yoy figure. No monthly verified series was retrieved.",
+  "Complaint themes and quotes are out of scope (voc-analyst). Catalog and SQL counts are out of scope (sql-analyst)."
+ ],
+ "open_questions": [
+  "Is the Oct to Dec 2022 decline in 1-2 star share seasonal? Q4 2021 was also lower than Sep 2021, but a multi-year comparison was not run.",
+  "Did the drop in verified share (87.5% to 78.9%) happen in one month or across the quarter? A monthly verified_share series is needed.",
+  "Does a sub-category mix shift explain the rating and star-share movement? top_movers by sub_category for Q4 2022 against the prior period is needed.",
+  "Did review_count anomalies occur in Q4 2022? detect_anomalies on review_count was not run."
+ ]}

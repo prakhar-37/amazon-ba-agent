@@ -1,0 +1,44 @@
+{
+ "run_id": "20261201-211642-5559c3",
+ "run_dir": "<run>",
+ "question": "Why did the verified-purchase share of Electronics reviews drop in Q4 2022?",
+ "tier": "cheap",
+ "api_base": "default",
+ "system": "orchestrator",
+ "assigned_template": "deep_dive",
+ "models": {
+  "lead": "claude-haiku-5-5",
+  "sql-analyst": "claude-haiku-5-5",
+  "voc-analyst": "claude-haiku-5-5",
+  "trend-analyst": "claude-haiku-5-5",
+  "narrative-writer": "claude-haiku-5-5"
+ },
+ "cache_key": "f2f8556d5c1739cb",
+ "status": "ok",
+ "error": null,
+ "answer": "**Headline:** The cause is not established. The verified share fell from 85.8% in Q3 2022 to 78.9% in Q4 2022. Unverified reviews rose 55% while total volume grew only 4%. The drop is spread across sub-categories (largest in Portable Audio, Computers and Camera) and across brands, with no single brand driving it. Review text shows no complaint theme linked to verification. Two hypotheses remain open, and the one-pager lists the checks that would test them.\n\n**Unavailable or limited:** Complaint and sentiment analysis covers reviews from 2021 onward, and the sample is non-random. One extra wave covered brand-level movers. The findings files were written under hyphenated names, not the underscore names in the briefs; the writer read them correctly.\n\n**Data window:** Electronics reviews, 1998-03-03 to 2023-03-20; Q4 2022 is the latest full quarter.\n\n**Output:** <run>\\one_pager.md",
+ "total_cost_usd": 0.025094615,
+ "subtype": "success",
+ "num_turns": 7,
+ "model_usage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 50,
+   "outputTokens": 29897,
+   "cacheReadInputTokens": 177549,
+   "cacheCreationInputTokens": 66925,
+   "webSearchRequests": 0,
+   "costUSD": 0.025094615,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 10400,
+   "cacheCreationEphemeral5mInputTokens": 66925,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "duration_s": 93.2,
+ "template": "deep_dive",
+ "problems": []
+}

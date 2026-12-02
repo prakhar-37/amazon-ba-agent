@@ -1,0 +1,19 @@
+{"role": "trend-analyst",
+ "question": "Is the drop in the verified-purchase share of Electronics reviews in Q4 2022 (2022-10-01 to 2022-12-31 vs Q3 2022, 2022-07-01 to 2022-09-30) concentrated in specific brands? Brand-level movers for pct_verified and review_count, excluding the sub-category movers already found.",
+ "claims": [
+  {"claim": "Brand pct_verified declines Q3 to Q4 2022 (min 30 reviews per period) are small and spread across brands: JSAUX 100.0% to 84.4% (39 to 32 reviews), JBL 94.1% to 83.3% (68 to 84), UGREEN 94.1% to 83.8% (34 to 37), Soundcore 95.3% to 86.8% (43 to 38), Sony 87.5% to 79.7% (72 to 64). The largest decline is 15.6 points, and no single brand dominates the drop.", "evidence": "mcp__trends__top_movers by=brand metric=pct_verified compare_start=2022-07-01 compare_end=2022-09-30 start=2022-10-01 end=2022-12-31 min_reviews=30", "type": "finding"},
+  {"claim": "Some brands gained verified share over the same period: SAMSUNG 83.3% to 94.1% (126 to 119 reviews), Blink 66.1% to 75.0% (62 to 84 reviews), SanDisk 98.6% to 93.4% (69 to 76 reviews).", "evidence": "mcp__trends__top_movers by=brand metric=pct_verified compare_start=2022-07-01 compare_end=2022-09-30 start=2022-10-01 end=2022-12-31 min_reviews=30", "type": "finding"},
+  {"claim": "Brand review volume moved as follows, Q3 to Q4 2022: Amazon 551 to 456 (-95, -17.2%), ASURION 100 to 43 (-57, -57.0%), Pyle 46 to 17 (-63.0%), TP-Link 81 to 60 (-25.9%), TOZO 85 to 66 (-22.4%); Anker 70 to 95 (+35.7%) and Blink 62 to 84 (+35.5%) rose. Blink is the only brand in both lists with a verified-share gain.", "evidence": "mcp__trends__top_movers by=brand metric=review_count compare_start=2022-07-01 compare_end=2022-09-30 start=2022-10-01 end=2022-12-31 min_reviews=30", "type": "finding"},
+  {"claim": "Hypothesis: the verified-share drop is not concentrated in one brand. It looks spread across several small brands (32 to 84 reviews each in Q4 2022), so brand-level changes are likely within noise. This cannot be confirmed from these results, because the brand windows include a 30-review floor and small per-brand counts.", "evidence": "Synthesis of the two mcp__trends__top_movers results above (by=brand, min_reviews=30)", "type": "hypothesis"}
+ ],
+ "caveats": ["Data window: Electronics reviews 1998-03-03 to 2023-03-20, a non-random sample of 500,000. Q4 2022 (Oct to Dec 2022) is a full quarter and is compared with Q3 2022 (Jul to Sep 2022). Nothing after 2023-03-20 is used.",
+  "Review counts reflect the sample, not sales or market demand. Brand counts are small (17 to 119 reviews per period), so single-brand moves may be noise.",
+  "The review_count mover is not split by verified status. It shows where total volume moved, not where unverified volume concentrated, so it cannot test the concentration question directly.",
+  "Only brands with at least 30 reviews in both periods were ranked. Brands below that floor are excluded.",
+  "Requested output path was trend_analyst_wave2_findings.json; this file was written to trend-analyst_wave2_findings.json, the name the agent instructions allow. The brief's JSON keys (window, brand movers, caveats) were mapped onto the required schema (claims, caveats, open_questions).",
+  "Complaint text and SQL breakdowns were not used. Sub-category movers from wave 1 were not re-run."],
+ "open_questions": ["Whether unverified review volume concentrates in particular brands. This needs a verified-by-brand count, which these tools do not provide.",
+  "Whether the Amazon-wide volume drop (551 to 456) is related to the verified-share change. Amazon's verified share was not returned by the movers.",
+  "Whether the Blink pattern (verified share up, volume up) and the ASURION decline (100 to 43) reflect real changes or sample effects.",
+  "Whether the sub-category drops from wave 1 map to these brands. This would need a brand-by-sub-category cross-check (sql-analyst scope)."]
+}

@@ -1,0 +1,8 @@
+{
+ "key": "e27dbfcf1754153f",
+ "judge": "blind-spot-genuine.md",
+ "cost_usd": 0.0012468,
+ "verdict": "PASS",
+ "critique": "The blind spots are specific to this data and not visible in the headline averages. The page names the verified-share drop that appears in every star band (1-2 stars 89.9% to 87.6%; 4-5 stars 87.0% to 77.4%), and notes that products reviewed in both Q4s rose from 92.3% to 93.4% verified, so the drop sits in one-quarter products. It also flags that 8,622 of 10,364 products (83.2%) have a single review, a weak-measure point tied to this sample. The rising connect/phone/wifi cluster (8.5% to 10.2% of low-star reviews) is a mix-hidden-in-falling-counts point. Each item has a stated check in the How to check section, such as pulling monthly verified share and splitting by cat_l3. Some items are weaker, but at least several meet the PASS bar.",
+ "error": null
+}
